@@ -302,6 +302,157 @@ body {
   background: var(--accent-hover);
 }
 
+.add-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.category-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 카테고리 관리 영역 */
+.category-manager {
+  margin-bottom: 20px;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.category-manager-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--input-bg);
+}
+
+.category-manager-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.category-manager-toggle {
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.category-manager-body {
+  padding: 14px;
+  border-top: 1px solid var(--border-light);
+}
+
+.category-manage-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.category-manage-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.category-color-dot {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.category-manage-label {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.category-manage-count {
+  font-size: 12px;
+  color: var(--muted-text-2);
+}
+
+.category-delete-btn {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.category-delete-btn:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.category-add-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.category-name-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--input-bg);
+  color: var(--text);
+}
+
+.category-name-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.category-color-input {
+  flex-shrink: 0;
+  width: 40px;
+  height: 38px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--input-bg);
+  cursor: pointer;
+}
+
+.category-add-btn {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.category-add-btn:hover {
+  background: var(--accent-hover);
+}
+
+.category-error {
+  min-height: 16px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--danger);
+}
+
 /* 카테고리 필터 탭 */
 .filter-tabs {
   display: flex;
@@ -399,22 +550,7 @@ body {
   font-size: 12px;
   font-weight: 600;
   color: #fff;
-}
-
-.category-label.category-personal {
   background: #6b7280;
-}
-
-.category-label.category-study {
-  background: #3b82f6;
-}
-
-.category-label.category-work {
-  background: #f59e0b;
-}
-
-.category-label.category-hobby {
-  background: #10b981;
 }
 
 .item-actions {
