@@ -1,0 +1,217 @@
+(function () {
+  const CATEGORY_LABELS = {
+    personal: '개인',
+    study: '공부',
+    work: '업무',
+    hobby: '취미',
+  };
+
+  const STORAGE_KEY = 'todos';
+
+  function loadTodos() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function saveTodos() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+    } catch (err) {
+      // localStorage 사용 불가 시(용량 초과, 비공개 모드 등) 저장을 조용히 건너뜀
+    }
+  }
+
+  let todos = loadTodos();
+
+  let editingId = null;
+  let currentFilter = 'all';
+  let hideCompleted = false;
+
+  const todoInput = document.querySelector('.todo-input');
+  const categorySelect = document.querySelector('.category-select');
+  const addBtn = document.querySelector('.add-btn');
+  const todoListEl = document.querySelector('.todo-list');
+  const progressBarFill = document.querySelector('.progress-bar-fill');
+  const progressText = document.querySelector('.progress-text');
+  const filterTabs = document.querySelectorAll('.filter-tab');
+  const hideCompletedCheckbox = document.querySelector('.hide-completed-checkbox');
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function categoryOptionsHtml(selected) {
+    return Object.entries(CATEGORY_LABELS)
+      .map(([value, label]) => `<option value="${value}"${value === selected ? ' selected' : ''}>${label}</option>`)
+      .join('');
+  }
+
+  function addTodo() {
+    const text = todoInput.value.trim();
+    if (!text) return;
+
+    todos.push({
+      id: Date.now(),
+      text,
+      category: categorySelect.value,
+      completed: false,
+      createdAt: new Date().toISOString(),
+    });
+
+    todoInput.value = '';
+    render();
+  }
+
+  function deleteTodo(id) {
+    todos = todos.filter((todo) => todo.id !== id);
+    if (editingId === id) editingId = null;
+    render();
+  }
+
+  function toggleTodo(id) {
+    const todo = todos.find((t) => t.id === id);
+    if (!todo) return;
+    todo.completed = !todo.completed;
+    render();
+  }
+
+  function startEdit(id) {
+    editingId = id;
+    render();
+  }
+
+  function cancelEdit() {
+    editingId = null;
+    render();
+  }
+
+  function saveEdit(id, newText, newCategory) {
+    const trimmed = newText.trim();
+    if (!trimmed) return;
+
+    const todo = todos.find((t) => t.id === id);
+    if (!todo) return;
+
+    todo.text = trimmed;
+    todo.category = newCategory;
+    editingId = null;
+    render();
+  }
+
+  function createTodoItemEl(todo) {
+    const li = document.createElement('li');
+
+    if (editingId === todo.id) {
+      li.className = 'todo-item editing';
+      li.innerHTML = `
+        <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''} disabled>
+        <input type="text" class="edit-text-input" value="${escapeHtml(todo.text)}">
+        <select class="edit-category-select">${categoryOptionsHtml(todo.category)}</select>
+        <div class="item-actions">
+          <button type="button" class="save-btn">저장</button>
+          <button type="button" class="cancel-btn">취소</button>
+        </div>
+      `;
+
+      const editTextInput = li.querySelector('.edit-text-input');
+      const editCategorySelect = li.querySelector('.edit-category-select');
+      const saveBtn = li.querySelector('.save-btn');
+      const cancelBtn = li.querySelector('.cancel-btn');
+
+      const commitEdit = () => saveEdit(todo.id, editTextInput.value, editCategorySelect.value);
+
+      saveBtn.addEventListener('click', commitEdit);
+      cancelBtn.addEventListener('click', cancelEdit);
+      editTextInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitEdit();
+        } else if (e.key === 'Escape') {
+          cancelEdit();
+        }
+      });
+    } else {
+      li.className = 'todo-item' + (todo.completed ? ' completed' : '');
+      li.innerHTML = `
+        <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''}>
+        <span class="todo-text">${escapeHtml(todo.text)}</span>
+        <span class="category-label category-${todo.category}">${CATEGORY_LABELS[todo.category]}</span>
+        <div class="item-actions">
+          <button type="button" class="edit-btn">수정</button>
+          <button type="button" class="delete-btn">삭제</button>
+        </div>
+      `;
+
+      li.querySelector('.todo-checkbox').addEventListener('change', () => toggleTodo(todo.id));
+      li.querySelector('.edit-btn').addEventListener('click', () => startEdit(todo.id));
+      li.querySelector('.delete-btn').addEventListener('click', () => deleteTodo(todo.id));
+    }
+
+    return li;
+  }
+
+  function updateProgress() {
+    const total = todos.length;
+    const completed = todos.filter((todo) => todo.completed).length;
+    const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+    progressBarFill.style.width = percent + '%';
+    progressText.textContent = `${completed} / ${total} 완료 (${percent}%)`;
+  }
+
+  function setFilter(filter) {
+    currentFilter = filter;
+    render();
+  }
+
+  function updateFilterTabs() {
+    filterTabs.forEach((tab) => {
+      const filter = tab.dataset.filter;
+      const scoped = filter === 'all' ? todos : todos.filter((todo) => todo.category === filter);
+      const completed = scoped.filter((todo) => todo.completed).length;
+
+      tab.classList.toggle('active', filter === currentFilter);
+      tab.querySelector('.tab-count').textContent = `${completed}/${scoped.length}`;
+    });
+  }
+
+  function render() {
+    const visibleTodos = todos
+      .filter((todo) => currentFilter === 'all' || todo.category === currentFilter)
+      .filter((todo) => !hideCompleted || !todo.completed);
+
+    todoListEl.innerHTML = '';
+    visibleTodos.forEach((todo) => todoListEl.appendChild(createTodoItemEl(todo)));
+
+    updateFilterTabs();
+    updateProgress();
+    saveTodos();
+  }
+
+  addBtn.addEventListener('click', addTodo);
+  todoInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addTodo();
+    }
+  });
+
+  filterTabs.forEach((tab) => {
+    tab.addEventListener('click', () => setFilter(tab.dataset.filter));
+  });
+
+  hideCompletedCheckbox.addEventListener('change', () => {
+    hideCompleted = hideCompletedCheckbox.checked;
+    render();
+  });
+
+  render();
+})();

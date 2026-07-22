@@ -1,0 +1,319 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  background: #f2f4f7;
+  color: #222;
+  display: flex;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.app {
+  width: 100%;
+  max-width: 640px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  padding: 24px;
+}
+
+/* 상단 헤더 */
+.app-header {
+  margin-bottom: 24px;
+}
+
+.app-title {
+  margin: 0 0 16px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.progress-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 10px;
+  background: #e6e9ef;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: #4a7dfc;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: #666;
+  white-space: nowrap;
+}
+
+/* 입력 영역 */
+.input-area {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.todo-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #d9dde3;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.todo-input:focus {
+  outline: none;
+  border-color: #4a7dfc;
+}
+
+.category-select {
+  padding: 10px 8px;
+  border: 1px solid #d9dde3;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fff;
+}
+
+.add-btn {
+  flex-shrink: 0;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #4a7dfc;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-btn:hover {
+  background: #3a6ce8;
+}
+
+/* 카테고리 필터 탭 */
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.filter-tab {
+  padding: 6px 14px;
+  border: 1px solid #d9dde3;
+  border-radius: 999px;
+  background: #fff;
+  color: #555;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.filter-tab.active {
+  background: #4a7dfc;
+  border-color: #4a7dfc;
+  color: #fff;
+}
+
+.tab-count {
+  margin-left: 4px;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.hide-completed-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 13px;
+  color: #555;
+  cursor: pointer;
+  user-select: none;
+}
+
+.hide-completed-checkbox {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+
+/* 할 일 목록 */
+.todo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e6e9ef;
+  border-radius: 10px;
+}
+
+.todo-item.completed {
+  opacity: 0.55;
+}
+
+.todo-item.completed .todo-text {
+  text-decoration: line-through;
+  color: #999;
+}
+
+.todo-checkbox {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.todo-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  word-break: break-word;
+}
+
+.category-label {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.category-label.category-personal {
+  background: #6b7280;
+}
+
+.category-label.category-study {
+  background: #3b82f6;
+}
+
+.category-label.category-work {
+  background: #f59e0b;
+}
+
+.category-label.category-hobby {
+  background: #10b981;
+}
+
+.item-actions {
+  flex-shrink: 0;
+  display: flex;
+  gap: 6px;
+}
+
+.edit-btn,
+.delete-btn,
+.save-btn,
+.cancel-btn {
+  padding: 6px 10px;
+  border: 1px solid #d9dde3;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.edit-btn:hover {
+  border-color: #4a7dfc;
+  color: #4a7dfc;
+}
+
+.delete-btn:hover {
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.save-btn {
+  border-color: #4a7dfc;
+  background: #4a7dfc;
+  color: #fff;
+}
+
+.save-btn:hover {
+  background: #3a6ce8;
+}
+
+.cancel-btn:hover {
+  border-color: #999;
+  color: #555;
+}
+
+/* 인라인 편집 모드 */
+.edit-text-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid #4a7dfc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.edit-text-input:focus {
+  outline: none;
+}
+
+.edit-category-select {
+  flex-shrink: 0;
+  padding: 6px 6px;
+  border: 1px solid #d9dde3;
+  border-radius: 6px;
+  font-size: 13px;
+  background: #fff;
+}
+
+/* 반응형: 모바일 */
+@media (max-width: 480px) {
+  .app {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .input-area {
+    flex-wrap: wrap;
+  }
+
+  .todo-input {
+    flex-basis: 100%;
+  }
+
+  .category-select {
+    flex: 1;
+  }
+
+  .add-btn {
+    flex: 1;
+  }
+
+  .todo-item {
+    flex-wrap: wrap;
+  }
+
+  .item-actions {
+    margin-left: auto;
+  }
+}

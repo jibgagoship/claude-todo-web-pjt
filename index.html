@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily ToDo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- 상단: 제목 + 진행률 -->
+    <header class="app-header">
+      <h1 class="app-title">Daily ToDo</h1>
+      <div class="progress-area">
+        <div class="progress-bar">
+          <div class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+        <span class="progress-text">0/0 완료</span>
+      </div>
+    </header>
+
+    <!-- 할 일 입력 영역 -->
+    <section class="input-area">
+      <input type="text" class="todo-input" placeholder="할 일을 입력하세요">
+      <select class="category-select">
+        <option value="personal">개인</option>
+        <option value="study">공부</option>
+        <option value="work">업무</option>
+        <option value="hobby">취미</option>
+      </select>
+      <button type="button" class="add-btn">추가</button>
+    </section>
+
+    <!-- 카테고리 필터 탭 -->
+    <nav class="filter-tabs">
+      <button type="button" class="filter-tab active" data-filter="all"><span class="tab-label">전체</span><span class="tab-count"></span></button>
+      <button type="button" class="filter-tab" data-filter="personal"><span class="tab-label">개인</span><span class="tab-count"></span></button>
+      <button type="button" class="filter-tab" data-filter="study"><span class="tab-label">공부</span><span class="tab-count"></span></button>
+      <button type="button" class="filter-tab" data-filter="work"><span class="tab-label">업무</span><span class="tab-count"></span></button>
+      <button type="button" class="filter-tab" data-filter="hobby"><span class="tab-label">취미</span><span class="tab-count"></span></button>
+      <label class="hide-completed-toggle">
+        <input type="checkbox" class="hide-completed-checkbox">
+        완료 항목 숨기기
+      </label>
+    </nav>
+
+    <!-- 할 일 목록 영역 (script.js가 렌더링) -->
+    <ul class="todo-list"></ul>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
