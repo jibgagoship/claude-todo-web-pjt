@@ -7,13 +7,45 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app">
+
+  <!-- 로그인 / 회원가입 화면 -->
+  <div class="auth-screen">
+    <div class="auth-card">
+      <h1 class="app-title auth-title">Daily ToDo</h1>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-tab="login">로그인</button>
+        <button type="button" class="auth-tab" data-auth-tab="signup">회원가입</button>
+      </div>
+
+      <form class="auth-form login-form">
+        <input type="text" class="auth-username-input" placeholder="아이디" autocomplete="username">
+        <input type="password" class="auth-password-input" placeholder="비밀번호" autocomplete="current-password">
+        <p class="auth-error"></p>
+        <button type="submit" class="auth-submit-btn">로그인</button>
+      </form>
+
+      <form class="auth-form signup-form hidden">
+        <input type="text" class="auth-username-input" placeholder="아이디" autocomplete="username">
+        <input type="password" class="auth-password-input" placeholder="비밀번호" autocomplete="new-password">
+        <input type="password" class="auth-password-confirm-input" placeholder="비밀번호 확인" autocomplete="new-password">
+        <p class="auth-error"></p>
+        <button type="submit" class="auth-submit-btn">회원가입</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app hidden">
 
     <!-- 상단: 제목 + 진행률 -->
     <header class="app-header">
       <div class="app-title-row">
         <h1 class="app-title">Daily ToDo</h1>
-        <button type="button" class="theme-toggle-btn" aria-label="다크모드 전환">🌙</button>
+        <div class="header-actions">
+          <span class="current-user-label"></span>
+          <button type="button" class="logout-btn">로그아웃</button>
+          <button type="button" class="theme-toggle-btn" aria-label="다크모드 전환">🌙</button>
+        </div>
       </div>
       <div class="progress-area">
         <div class="progress-bar">

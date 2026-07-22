@@ -91,6 +91,134 @@ body {
   justify-content: center;
 }
 
+.header-actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.current-user-label {
+  font-size: 13px;
+  color: var(--muted-text);
+  white-space: nowrap;
+}
+
+.logout-btn {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* 로그인 / 회원가입 화면 */
+.hidden {
+  display: none !important;
+}
+
+.auth-screen {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  justify-content: center;
+  padding-top: 40px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--app-bg);
+  border-radius: 16px;
+  box-shadow: 0 4px 16px var(--app-shadow);
+  padding: 32px 28px;
+}
+
+.auth-title {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.auth-tab {
+  flex: 1;
+  padding: 10px 0;
+  border: none;
+  background: none;
+  color: var(--tab-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.auth-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-username-input,
+.auth-password-input,
+.auth-password-confirm-input {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--input-bg);
+  color: var(--text);
+  width: 100%;
+}
+
+.auth-username-input:focus,
+.auth-password-input:focus,
+.auth-password-confirm-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.auth-error {
+  min-height: 16px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--danger);
+}
+
+.auth-submit-btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-submit-btn:hover {
+  background: var(--accent-hover);
+}
+
 .progress-area {
   display: flex;
   align-items: center;
