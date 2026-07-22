@@ -8,8 +8,6 @@
 
   const THEME_STORAGE_KEY = 'theme';
   const TODO_TABLE = 'todo_tbl';
-  const USERS_STORAGE_KEY = 'todoAppUsers';
-  const CURRENT_USER_STORAGE_KEY = 'todoAppCurrentUser';
 
   const supabaseClient = window.supabase.createClient(
     window.SUPABASE_URL,
@@ -53,42 +51,12 @@
   const loginFormEl = document.querySelector('.login-form');
   const signupFormEl = document.querySelector('.signup-form');
 
-  function loadUsers() {
-    try {
-      const raw = localStorage.getItem(USERS_STORAGE_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (err) {
-      return [];
-    }
-  }
-
-  function saveUsers(users) {
-    try {
-      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
-    } catch (err) {
-      // localStorage 사용 불가 시 저장을 조용히 건너뜀
-    }
-  }
-
-  function getCurrentUser() {
-    try {
-      return localStorage.getItem(CURRENT_USER_STORAGE_KEY);
-    } catch (err) {
-      return null;
-    }
-  }
-
-  function setCurrentUser(username) {
-    try {
-      if (username) {
-        localStorage.setItem(CURRENT_USER_STORAGE_KEY, username);
-      } else {
-        localStorage.removeItem(CURRENT_USER_STORAGE_KEY);
-      }
-    } catch (err) {
-      // localStorage 사용 불가 시 저장을 조용히 건너뜀
-    }
+  function mapAuthErrorMessage(message) {
+    if (/already registered/i.test(message)) return '이미 가입된 이메일입니다.';
+    if (/invalid login credentials/i.test(message)) return '이메일 또는 비밀번호가 올바르지 않습니다.';
+    if (/email not confirmed/i.test(message)) return '이메일 인증이 필요합니다. 메일함을 확인해주세요.';
+    if (/password should be at least/i.test(message)) return '비밀번호는 6자 이상이어야 합니다.';
+    return message;
   }
 
   function setAuthTab(tab) {
@@ -97,10 +65,11 @@
     signupFormEl.classList.toggle('hidden', tab !== 'signup');
     loginFormEl.querySelector('.auth-error').textContent = '';
     signupFormEl.querySelector('.auth-error').textContent = '';
+    signupFormEl.querySelector('.auth-info').textContent = '';
   }
 
-  async function showApp(username) {
-    currentUserLabel.textContent = username;
+  async function showApp(email) {
+    currentUserLabel.textContent = email;
     authScreenEl.classList.add('hidden');
     appScreenEl.classList.remove('hidden');
     todos = await loadTodos();
@@ -115,32 +84,36 @@
     setAuthTab('login');
   }
 
-  function handleLogin(e) {
+  async function handleLogin(e) {
     e.preventDefault();
-    const username = loginFormEl.querySelector('.auth-username-input').value.trim();
+    const email = loginFormEl.querySelector('.auth-email-input').value.trim();
     const password = loginFormEl.querySelector('.auth-password-input').value;
     const errorEl = loginFormEl.querySelector('.auth-error');
 
-    const user = loadUsers().find((u) => u.username === username);
-    if (!user || user.password !== password) {
-      errorEl.textContent = '아이디 또는 비밀번호가 올바르지 않습니다.';
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+    if (error) {
+      errorEl.textContent = mapAuthErrorMessage(error.message);
       return;
     }
 
     errorEl.textContent = '';
-    setCurrentUser(username);
-    showApp(username);
+    showApp(data.user.email);
   }
 
-  function handleSignup(e) {
+  async function handleSignup(e) {
     e.preventDefault();
-    const username = signupFormEl.querySelector('.auth-username-input').value.trim();
+    const email = signupFormEl.querySelector('.auth-email-input').value.trim();
     const password = signupFormEl.querySelector('.auth-password-input').value;
     const passwordConfirm = signupFormEl.querySelector('.auth-password-confirm-input').value;
     const errorEl = signupFormEl.querySelector('.auth-error');
+    const infoEl = signupFormEl.querySelector('.auth-info');
 
-    if (!username || !password) {
-      errorEl.textContent = '아이디와 비밀번호를 입력해주세요.';
+    errorEl.textContent = '';
+    infoEl.textContent = '';
+
+    if (!email || !password) {
+      errorEl.textContent = '이메일과 비밀번호를 입력해주세요.';
       return;
     }
     if (password !== passwordConfirm) {
@@ -148,22 +121,24 @@
       return;
     }
 
-    const users = loadUsers();
-    if (users.some((u) => u.username === username)) {
-      errorEl.textContent = '이미 존재하는 아이디입니다.';
+    const { data, error } = await supabaseClient.auth.signUp({ email, password });
+
+    if (error) {
+      errorEl.textContent = mapAuthErrorMessage(error.message);
       return;
     }
 
-    users.push({ username, password });
-    saveUsers(users);
+    if (data.session) {
+      showApp(data.user.email);
+      return;
+    }
 
-    errorEl.textContent = '';
-    setCurrentUser(username);
-    showApp(username);
+    infoEl.textContent = '가입 확인 이메일을 보냈습니다. 이메일 인증 후 로그인해주세요.';
+    signupFormEl.reset();
   }
 
-  function handleLogout() {
-    setCurrentUser(null);
+  async function handleLogout() {
+    await supabaseClient.auth.signOut();
     showAuth();
   }
 
@@ -412,12 +387,12 @@
   signupFormEl.addEventListener('submit', handleSignup);
   logoutBtn.addEventListener('click', handleLogout);
 
-  function init() {
+  async function init() {
     initTheme();
 
-    const currentUser = getCurrentUser();
-    if (currentUser) {
-      showApp(currentUser);
+    const { data } = await supabaseClient.auth.getSession();
+    if (data.session) {
+      showApp(data.session.user.email);
     } else {
       showAuth();
     }

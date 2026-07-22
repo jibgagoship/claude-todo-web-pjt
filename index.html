@@ -19,17 +19,18 @@
       </div>
 
       <form class="auth-form login-form">
-        <input type="text" class="auth-username-input" placeholder="아이디" autocomplete="username">
+        <input type="email" class="auth-email-input" placeholder="이메일" autocomplete="email">
         <input type="password" class="auth-password-input" placeholder="비밀번호" autocomplete="current-password">
         <p class="auth-error"></p>
         <button type="submit" class="auth-submit-btn">로그인</button>
       </form>
 
       <form class="auth-form signup-form hidden">
-        <input type="text" class="auth-username-input" placeholder="아이디" autocomplete="username">
-        <input type="password" class="auth-password-input" placeholder="비밀번호" autocomplete="new-password">
+        <input type="email" class="auth-email-input" placeholder="이메일" autocomplete="email">
+        <input type="password" class="auth-password-input" placeholder="비밀번호 (6자 이상)" autocomplete="new-password">
         <input type="password" class="auth-password-confirm-input" placeholder="비밀번호 확인" autocomplete="new-password">
         <p class="auth-error"></p>
+        <p class="auth-info"></p>
         <button type="submit" class="auth-submit-btn">회원가입</button>
       </form>
     </div>
