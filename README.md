@@ -8,7 +8,7 @@
 - 완료 여부 체크 및 진행률(%) 표시
 - 카테고리(개인, 공부, 업무, 취미)별 분류 및 필터링
 - 완료된 항목 숨기기 토글
-- `localStorage`를 이용한 데이터 저장 (새로고침해도 목록 유지)
+- Supabase 데이터베이스(`todo_tbl` 테이블)를 이용한 데이터 저장 (새로고침해도, 다른 기기에서도 목록 유지)
 
 ## 실행 방법
 
@@ -27,10 +27,26 @@ cd claude-todo-web-pjt
 | --- | --- |
 | `index.html` | 앱의 기본 마크업 구조 |
 | `style.css` | 레이아웃 및 스타일 |
-| `script.js` | 할 일 추가/수정/삭제, 필터링, 로컬 저장 등 동작 로직 |
+| `script.js` | 할 일 추가/수정/삭제, 필터링, Supabase 연동 등 동작 로직 |
+| `config.js` | Supabase 프로젝트 URL 및 publishable key 설정 |
+
+## 데이터베이스 (Supabase)
+
+할 일 데이터는 Supabase 프로젝트의 `todo_tbl` 테이블에 저장됩니다.
+
+| 컬럼 | 타입 | 설명 |
+| --- | --- | --- |
+| `id` | bigint (identity) | 기본 키 |
+| `text` | text | 할 일 내용 |
+| `category` | text | 카테고리 (personal / study / work / hobby) |
+| `completed` | boolean | 완료 여부 |
+| `created_at` | timestamptz | 생성 시각 (기본값 now()) |
+
+`config.js`의 키는 RLS(Row Level Security) 정책 하에서 클라이언트에 노출되도록 설계된 공개(anon/publishable) 키입니다.
 
 ## 기술 스택
 
 - HTML5
 - CSS3
 - Vanilla JavaScript (프레임워크 미사용)
+- Supabase (Postgres + `@supabase/supabase-js`)
