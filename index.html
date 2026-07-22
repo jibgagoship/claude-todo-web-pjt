@@ -59,22 +59,30 @@
     <!-- 할 일 입력 영역 -->
     <section class="input-area">
       <input type="text" class="todo-input" placeholder="할 일을 입력하세요">
-      <select class="category-select">
-        <option value="personal">개인</option>
-        <option value="study">공부</option>
-        <option value="work">업무</option>
-        <option value="hobby">취미</option>
-      </select>
+      <select class="category-select"></select>
       <button type="button" class="add-btn">추가</button>
     </section>
 
-    <!-- 카테고리 필터 탭 -->
+    <!-- 카테고리 관리 영역 -->
+    <section class="category-manager">
+      <div class="category-manager-header">
+        <h2 class="category-manager-title">카테고리 관리</h2>
+        <button type="button" class="category-manager-toggle" aria-expanded="false">펼치기 ▾</button>
+      </div>
+      <div class="category-manager-body hidden">
+        <ul class="category-manage-list"></ul>
+        <form class="category-add-form">
+          <input type="text" class="category-name-input" placeholder="새 카테고리 이름" maxlength="20">
+          <input type="color" class="category-color-input" value="#4a7dfc" aria-label="카테고리 색상">
+          <button type="submit" class="category-add-btn">추가</button>
+        </form>
+        <p class="category-error"></p>
+      </div>
+    </section>
+
+    <!-- 카테고리 필터 탭 (전체 탭 + 카테고리 탭은 script.js가 렌더링) -->
     <nav class="filter-tabs">
       <button type="button" class="filter-tab active" data-filter="all"><span class="tab-label">전체</span><span class="tab-count"></span></button>
-      <button type="button" class="filter-tab" data-filter="personal"><span class="tab-label">개인</span><span class="tab-count"></span></button>
-      <button type="button" class="filter-tab" data-filter="study"><span class="tab-label">공부</span><span class="tab-count"></span></button>
-      <button type="button" class="filter-tab" data-filter="work"><span class="tab-label">업무</span><span class="tab-count"></span></button>
-      <button type="button" class="filter-tab" data-filter="hobby"><span class="tab-label">취미</span><span class="tab-count"></span></button>
       <label class="hide-completed-toggle">
         <input type="checkbox" class="hide-completed-checkbox">
         완료 항목 숨기기

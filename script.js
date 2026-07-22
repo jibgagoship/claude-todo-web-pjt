@@ -1,13 +1,8 @@
 (function () {
-  const CATEGORY_LABELS = {
-    personal: '개인',
-    study: '공부',
-    work: '업무',
-    hobby: '취미',
-  };
-
   const THEME_STORAGE_KEY = 'theme';
   const TODO_TABLE = 'todo_tbl';
+  const CATEGORY_TABLE = 'category_tbl';
+  const FALLBACK_COLOR = '#6b7280';
 
   const supabaseClient = window.supabase.createClient(
     window.SUPABASE_URL,
@@ -27,11 +22,39 @@
     return data;
   }
 
+  async function loadCategories() {
+    const { data, error } = await supabaseClient
+      .from(CATEGORY_TABLE)
+      .select('*')
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.error('카테고리 목록을 불러오지 못했습니다.', error);
+      return [];
+    }
+    return data;
+  }
+
   let todos = [];
+  let categories = [];
 
   let editingId = null;
   let currentFilter = 'all';
   let hideCompleted = false;
+
+  function getCategory(key) {
+    return categories.find((c) => c.key === key) || null;
+  }
+
+  function categoryLabel(key) {
+    const cat = getCategory(key);
+    return cat ? cat.label : key;
+  }
+
+  function categoryColor(key) {
+    const cat = getCategory(key);
+    return cat ? cat.color : FALLBACK_COLOR;
+  }
 
   const todoInput = document.querySelector('.todo-input');
   const categorySelect = document.querySelector('.category-select');
@@ -39,11 +62,20 @@
   const todoListEl = document.querySelector('.todo-list');
   const progressBarFill = document.querySelector('.progress-bar-fill');
   const progressText = document.querySelector('.progress-text');
-  const filterTabs = document.querySelectorAll('.filter-tab');
+  const filterTabsNav = document.querySelector('.filter-tabs');
+  const hideCompletedLabel = document.querySelector('.hide-completed-toggle');
   const hideCompletedCheckbox = document.querySelector('.hide-completed-checkbox');
   const themeToggleBtn = document.querySelector('.theme-toggle-btn');
   const logoutBtn = document.querySelector('.logout-btn');
   const currentUserLabel = document.querySelector('.current-user-label');
+
+  const categoryManageList = document.querySelector('.category-manage-list');
+  const categoryAddForm = document.querySelector('.category-add-form');
+  const categoryNameInput = document.querySelector('.category-name-input');
+  const categoryColorInput = document.querySelector('.category-color-input');
+  const categoryErrorEl = document.querySelector('.category-error');
+  const categoryManagerToggle = document.querySelector('.category-manager-toggle');
+  const categoryManagerBody = document.querySelector('.category-manager-body');
 
   const authScreenEl = document.querySelector('.auth-screen');
   const appScreenEl = document.querySelector('.app');
@@ -72,7 +104,10 @@
     currentUserLabel.textContent = email;
     authScreenEl.classList.add('hidden');
     appScreenEl.classList.remove('hidden');
-    todos = await loadTodos();
+    editingId = null;
+    currentFilter = 'all';
+    [categories, todos] = await Promise.all([loadCategories(), loadTodos()]);
+    renderCategories();
     render();
   }
 
@@ -183,14 +218,76 @@
   }
 
   function categoryOptionsHtml(selected) {
-    return Object.entries(CATEGORY_LABELS)
-      .map(([value, label]) => `<option value="${value}"${value === selected ? ' selected' : ''}>${label}</option>`)
+    return categories
+      .map((c) => `<option value="${escapeHtml(c.key)}"${c.key === selected ? ' selected' : ''}>${escapeHtml(c.label)}</option>`)
       .join('');
+  }
+
+  async function addCategory(label, color) {
+    const trimmed = label.trim();
+    if (!trimmed) {
+      categoryErrorEl.textContent = '카테고리 이름을 입력해주세요.';
+      return;
+    }
+    if (categories.some((c) => c.key === trimmed)) {
+      categoryErrorEl.textContent = '이미 존재하는 카테고리입니다.';
+      return;
+    }
+
+    const { data, error } = await supabaseClient
+      .from(CATEGORY_TABLE)
+      .insert({ key: trimmed, label: trimmed, color })
+      .select()
+      .single();
+
+    if (error) {
+      if (error.code === '23505') {
+        categoryErrorEl.textContent = '이미 존재하는 카테고리입니다.';
+      } else {
+        console.error('카테고리를 추가하지 못했습니다.', error);
+        categoryErrorEl.textContent = '카테고리를 추가하지 못했습니다.';
+      }
+      return;
+    }
+
+    categories.push(data);
+    categoryErrorEl.textContent = '';
+    categoryNameInput.value = '';
+    renderCategories();
+    render();
+  }
+
+  async function deleteCategory(id) {
+    const target = categories.find((c) => c.id === id);
+    if (!target) return;
+
+    const usedCount = todos.filter((t) => t.category === target.key).length;
+    if (usedCount > 0) {
+      const ok = window.confirm(
+        `"${target.label}" 카테고리를 사용하는 할 일이 ${usedCount}개 있습니다.\n` +
+          '카테고리를 삭제해도 해당 할 일은 유지되지만 회색 배지로 표시됩니다. 삭제할까요?'
+      );
+      if (!ok) return;
+    }
+
+    const { error } = await supabaseClient.from(CATEGORY_TABLE).delete().eq('id', id);
+    if (error) {
+      console.error('카테고리를 삭제하지 못했습니다.', error);
+      categoryErrorEl.textContent = '카테고리를 삭제하지 못했습니다.';
+      return;
+    }
+
+    categories = categories.filter((c) => c.id !== id);
+    if (currentFilter === target.key) currentFilter = 'all';
+    categoryErrorEl.textContent = '';
+    renderCategories();
+    render();
   }
 
   async function addTodo() {
     const text = todoInput.value.trim();
     if (!text) return;
+    if (!categorySelect.value) return; // 카테고리가 하나도 없으면 추가 불가
 
     const { data, error } = await supabaseClient
       .from(TODO_TABLE)
@@ -309,7 +406,7 @@
       li.innerHTML = `
         <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''}>
         <span class="todo-text">${escapeHtml(todo.text)}</span>
-        <span class="category-label category-${todo.category}">${CATEGORY_LABELS[todo.category]}</span>
+        <span class="category-label" style="background:${escapeHtml(categoryColor(todo.category))}">${escapeHtml(categoryLabel(todo.category))}</span>
         <div class="item-actions">
           <button type="button" class="edit-btn">수정</button>
           <button type="button" class="delete-btn">삭제</button>
@@ -338,8 +435,26 @@
     render();
   }
 
+  function makeFilterTab(filter, label) {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'filter-tab';
+    tab.dataset.filter = filter;
+    tab.innerHTML = `<span class="tab-label">${escapeHtml(label)}</span><span class="tab-count"></span>`;
+    tab.addEventListener('click', () => setFilter(filter));
+    return tab;
+  }
+
+  // '전체' 탭과 완료 숨기기 토글은 HTML에 고정되어 있고, 그 사이에 카테고리 탭을 동적으로 삽입한다.
+  function renderFilterTabs() {
+    filterTabsNav.querySelectorAll('.filter-tab[data-filter]:not([data-filter="all"])').forEach((el) => el.remove());
+    categories.forEach((cat) => {
+      filterTabsNav.insertBefore(makeFilterTab(cat.key, cat.label), hideCompletedLabel);
+    });
+  }
+
   function updateFilterTabs() {
-    filterTabs.forEach((tab) => {
+    filterTabsNav.querySelectorAll('.filter-tab').forEach((tab) => {
       const filter = tab.dataset.filter;
       const scoped = filter === 'all' ? todos : todos.filter((todo) => todo.category === filter);
       const completed = scoped.filter((todo) => todo.completed).length;
@@ -347,6 +462,48 @@
       tab.classList.toggle('active', filter === currentFilter);
       tab.querySelector('.tab-count').textContent = `${completed}/${scoped.length}`;
     });
+  }
+
+  function renderCategorySelect() {
+    const previous = categorySelect.value;
+    categorySelect.innerHTML = categoryOptionsHtml(previous);
+    const hasCategories = categories.length > 0;
+    categorySelect.disabled = !hasCategories;
+    addBtn.disabled = !hasCategories;
+    if (!hasCategories) {
+      categorySelect.innerHTML = '<option value="">카테고리를 먼저 추가하세요</option>';
+    }
+  }
+
+  function renderCategoryManager() {
+    categoryManageList.innerHTML = '';
+    if (categories.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'category-manage-item';
+      li.innerHTML = '<span class="category-manage-label">등록된 카테고리가 없습니다. 아래에서 추가하세요.</span>';
+      categoryManageList.appendChild(li);
+      return;
+    }
+
+    categories.forEach((cat) => {
+      const count = todos.filter((t) => t.category === cat.key).length;
+      const li = document.createElement('li');
+      li.className = 'category-manage-item';
+      li.innerHTML = `
+        <span class="category-color-dot" style="background:${escapeHtml(cat.color)}"></span>
+        <span class="category-manage-label">${escapeHtml(cat.label)}</span>
+        <span class="category-manage-count">${count}개</span>
+        <button type="button" class="category-delete-btn">삭제</button>
+      `;
+      li.querySelector('.category-delete-btn').addEventListener('click', () => deleteCategory(cat.id));
+      categoryManageList.appendChild(li);
+    });
+  }
+
+  function renderCategories() {
+    renderFilterTabs();
+    renderCategorySelect();
+    renderCategoryManager();
   }
 
   function render() {
@@ -359,6 +516,7 @@
 
     updateFilterTabs();
     updateProgress();
+    renderCategoryManager();
   }
 
   addBtn.addEventListener('click', addTodo);
@@ -369,13 +527,22 @@
     }
   });
 
-  filterTabs.forEach((tab) => {
-    tab.addEventListener('click', () => setFilter(tab.dataset.filter));
-  });
+  filterTabsNav.querySelector('.filter-tab[data-filter="all"]').addEventListener('click', () => setFilter('all'));
 
   hideCompletedCheckbox.addEventListener('change', () => {
     hideCompleted = hideCompletedCheckbox.checked;
     render();
+  });
+
+  categoryAddForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    addCategory(categoryNameInput.value, categoryColorInput.value);
+  });
+
+  categoryManagerToggle.addEventListener('click', () => {
+    const isHidden = categoryManagerBody.classList.toggle('hidden');
+    categoryManagerToggle.setAttribute('aria-expanded', String(!isHidden));
+    categoryManagerToggle.textContent = isHidden ? '펼치기 ▾' : '접기 ▴';
   });
 
   themeToggleBtn.addEventListener('click', toggleTheme);
