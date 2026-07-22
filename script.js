@@ -7,6 +7,7 @@
   };
 
   const STORAGE_KEY = 'todos';
+  const THEME_STORAGE_KEY = 'theme';
 
   function loadTodos() {
     try {
@@ -41,6 +42,41 @@
   const progressText = document.querySelector('.progress-text');
   const filterTabs = document.querySelectorAll('.filter-tab');
   const hideCompletedCheckbox = document.querySelector('.hide-completed-checkbox');
+  const themeToggleBtn = document.querySelector('.theme-toggle-btn');
+
+  function applyTheme(theme) {
+    if (theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      themeToggleBtn.textContent = '☀️';
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      themeToggleBtn.textContent = '🌙';
+    }
+  }
+
+  function initTheme() {
+    let theme;
+    try {
+      theme = localStorage.getItem(THEME_STORAGE_KEY);
+    } catch (err) {
+      theme = null;
+    }
+    if (!theme) {
+      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    applyTheme(theme);
+  }
+
+  function toggleTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const nextTheme = isDark ? 'light' : 'dark';
+    applyTheme(nextTheme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch (err) {
+      // localStorage 사용 불가 시 저장을 조용히 건너뜀
+    }
+  }
 
   function escapeHtml(str) {
     const div = document.createElement('div');
@@ -213,5 +249,8 @@
     render();
   });
 
+  themeToggleBtn.addEventListener('click', toggleTheme);
+
+  initTheme();
   render();
 })();
